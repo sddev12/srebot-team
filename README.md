@@ -45,10 +45,11 @@ When starting work on a client project:
 cd /path/to/client-project
 
 # Copy the global squad structure
-mkdir -p .copilot/skills .squad/agents .squad/decisions .squad/log
+mkdir -p .copilot/skills .squad/agents .squad/decisions .squad/log .github/agents
 cp -r ~/Dev/srebot-team/.copilot/skills/managed-services .copilot/skills/
 cp ~/Dev/srebot-team/.copilot/mcp-config.json .copilot/
 cp -r ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
+cp ~/Dev/srebot-team/.github/agents/squad.agent.md .github/agents/
 
 # Create project context
 cat > .squad/team.md << 'EOF'
