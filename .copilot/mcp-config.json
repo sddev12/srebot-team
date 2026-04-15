@@ -1,13 +1,44 @@
 {
   "mcpServers": {
-    "EXAMPLE-github": {
+    "github": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@anthropic/github-mcp-server"
-      ],
+      "args": ["-y", "@github/mcp-server"],
       "env": {
         "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "EXAMPLE-datadog": {
+      "command": "npx",
+      "args": ["-y", "@datadog/mcp-server"],
+      "env": {
+        "DD_API_KEY": "${DATADOG_API_KEY}",
+        "DD_APP_KEY": "${DATADOG_APP_KEY}",
+        "DD_SITE": "datadoghq.com"
+      }
+    },
+    "EXAMPLE-azure": {
+      "command": "npx",
+      "args": ["-y", "@azure/mcp@latest", "server", "start"],
+      "env": {
+        "AZURE_SUBSCRIPTION_ID": "${AZURE_SUBSCRIPTION_ID}"
+      }
+    },
+    "EXAMPLE-prometheus": {
+      "command": "npx",
+      "args": ["-y", "@prometheus/mcp-server"],
+      "env": {
+        "PROMETHEUS_URL": "http://localhost:9090"
+      }
+    },
+    "EXAMPLE-pagerduty": {
+      "command": "npx",
+      "args": ["-y", "@pagerduty/mcp-server"],
+      "env": {
+        "PAGERDUTY_API_KEY": "${PAGERDUTY_API_KEY}"
       }
     }
   }

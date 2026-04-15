@@ -47,7 +47,8 @@ cd /path/to/client-project
 # Copy the global squad structure
 mkdir -p .copilot/skills .squad/agents .squad/decisions .squad/log
 cp -r ~/Dev/srebot-team/.copilot/skills/managed-services .copilot/skills/
-cp ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
+cp ~/Dev/srebot-team/.copilot/mcp-config.json .copilot/
+cp -r ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
 
 # Create project context
 cat > .squad/team.md << 'EOF'
@@ -65,7 +66,32 @@ EOF
 touch .squad/decisions.md
 ```
 
-**Step 3: Chat with the squad in VS Code**
+**Step 3: Configure MCP servers**
+
+MCP servers give agents access to real systems — without them, agents can only reason about what you paste into chat. With them, Sif can query Datadog directly, Odin can read GitHub issues, Vidar can pull real logs.
+
+Copy the MCP config and configure the servers your clients use:
+
+```bash
+cp ~/Dev/srebot-team/.copilot/mcp-config.json .copilot/
+```
+
+Edit `.copilot/mcp-config.json` and:
+- **Keep `github` and `context7`** — these work for all projects (set `GITHUB_TOKEN` in your environment)
+- **Rename `EXAMPLE-datadog` → `datadog`** and fill in your API keys if the client uses Datadog
+- **Rename `EXAMPLE-azure` → `azure`** if the client uses Azure Monitor
+- **Remove EXAMPLE-* entries** you don't need
+
+| Server | What it enables |
+|--------|----------------|
+| `github` | Read issues, PRs, code — Odin and Loki use this constantly |
+| `context7` | Up-to-date library docs — stops agents from hallucinating old APIs |
+| `datadog` | Query metrics, logs, dashboards, monitors directly |
+| `azure` | Azure Monitor, Resource Manager, Log Analytics |
+| `prometheus` | Direct PromQL queries against a local or remote Prometheus |
+| `pagerduty` | Read incidents, escalation policies, on-call schedules |
+
+**Step 4: Chat with the squad in VS Code**
 
 Open any project that has these files in VS Code, then use Copilot Chat:
 
