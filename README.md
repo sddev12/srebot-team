@@ -65,13 +65,18 @@ EOF
 touch .squad/decisions.md
 ```
 
-**Step 3: Start using the squad**
+**Step 3: Chat with the squad in VS Code**
 
-```bash
-# Create a GitHub issue and assign to squad
-# Agents will bring squad files into context automatically
-# They'll use project-local .squad/ state for decisions and learnings
+Open any project that has these files in VS Code, then use Copilot Chat:
+
 ```
+"Odin: What's the right SLO strategy for this service?"
+"Sif: Add metrics and dashboards for the payment endpoint"
+"Freya: Help me run a postmortem on last night's incident"
+"Thor: Review this Terraform module for the ECS cluster"
+```
+
+The squad's `.squad/` and `.copilot/skills/` files load automatically into the AI's context — Copilot Chat responds as that agent, with their expertise and your project's history.
 
 ### Understanding the Structure
 
@@ -106,17 +111,17 @@ my-client-project/
 
 The srebot-team consists of 9 specialized SRE agents (plus Squad the Coordinator). Each agent owns specific SRE domains and works collaboratively on reliability challenges.
 
-| Name | Role | Domain | How to Reach |
-|------|------|--------|--------------|
-| **Odin** | Lead Architect | Advises on reliability strategy & SLOs across clients | `squad:odin` |
-| **Freya** | Incident Commander | Advises & executes incident response, leads on-call | `squad:freya` |
-| **Thor** | Infrastructure Engineer | Advises on IaC & deployment models (K8s, ECS, Lambda, etc.) | `squad:thor` |
-| **Sif** | Observability Engineer | Advises & implements observability (platform selection, instrumentation) | `squad:sif` |
-| **Loki** | Automation & CI/CD Engineer | Advises & builds CI/CD pipelines (GitHub Actions, Azure DevOps, etc.) | `squad:loki` |
-| **Tyr** | Capacity & Reliability Specialist | Advises & optimizes capacity planning and cost across models | `squad:tyr` |
-| **Heimdall** | Security & Vulnerability Specialist | Advises & implements security, vulnerability management | `squad:heimdall` |
-| **Idun** | Documentation & Knowledge Keeper | Advises & authors runbooks, documentation, incident capture | `squad:idun` |
-| **Vidar** | Full-Stack Bridge Engineer | Debugs & fixes app-infra integration, performance issues | `squad:vidar` |
+| Name | Role | Domain | Chat Invocation |
+|------|------|--------|----------------|
+| **Odin** | Lead Architect | Reliability strategy, SLOs, cross-client alignment | `"Odin: ..."` |
+| **Freya** | Incident Commander | Incident response, postmortems, on-call design | `"Freya: ..."` |
+| **Thor** | Infrastructure Engineer | IaC, deployment models (K8s, ECS, Lambda, VMs) | `"Thor: ..."` |
+| **Sif** | Observability Engineer | Metrics, tracing, dashboards, alerting | `"Sif: ..."` |
+| **Loki** | Automation & CI/CD Engineer | Pipelines, runbooks, deployment automation | `"Loki: ..."` |
+| **Tyr** | Capacity & Reliability Specialist | Capacity planning, cost optimization, SLAs | `"Tyr: ..."` |
+| **Heimdall** | Security & Vulnerability Specialist | Security policies, vulnerability management, zero-trust | `"Heimdall: ..."` |
+| **Idun** | Documentation & Knowledge Keeper | Runbooks, architecture docs, incident capture | `"Idun: ..."` |
+| **Vidar** | Full-Stack Bridge Engineer | App-infra debugging, performance, integration issues | `"Vidar: ..."` |
 
 ### Team Authority & Coordination
 
@@ -222,33 +227,54 @@ Agents maintain global learnings separately from project-specific learnings.
 
 ## 🚀 Quick Start
 
-### Assign Work to the Squad
+### Chat with the Squad (Primary — VS Code Copilot Chat)
 
-Once you've set up your personal squad in a project, assign work by creating GitHub issues with labels.
-
-```
-1. Go to Issues → New Issue
-2. Title: "Design SLO alerts for auth service"
-3. Description: Include context, acceptance criteria, blockers
-4. Labels: squad:sif (for Observability Engineer)
-5. Submit
-```
-
-Sif will pick it up in her next session and report progress.
-
-**Option 2: Triage First (Recommended for Complex Work)**
-
-Create an issue and add the `squad` label. Odin (Lead) will triage it, assign it to the right agent, and comment with routing notes:
+The primary way to work with the squad is **VS Code Copilot Chat**. Open any project with squad files and just talk to them:
 
 ```
-1. Create issue with `squad` label
-2. Odin analyzes and adds `squad:{agent-name}` label
-3. That agent picks up the work
+"Sif: add RED metrics to the payment endpoint"
+"Thor: review this Terraform module before I apply it"
+"Freya: help me run a postmortem — here's the timeline"
+"Odin: what SLO should we set for this new service?"
+"Vidar: our endpoint is slow, help me debug it"
 ```
 
-**Option 3: Manual Assignment (RFC or Discussion)**
+The squad's `.squad/` and `.copilot/skills/` files give Copilot Chat its context — you're talking to an AI that knows your agents' roles, your project decisions, and cross-client SRE patterns.
 
-Create a GitHub Discussion under **Discussions** → **New Discussion** with topic "squad" if you want to propose team direction or get early input before filing a formal issue.
+**You don't need to create issues.** Chat is immediate and interactive.
+
+### Example Conversations
+
+**"We need better cloud cost visibility"**
+```
+You: "Tyr: we need multi-cloud cost visibility. Where do we start?"
+
+Tyr: "Let's start with tagging discipline — without consistent tags, no 
+cost tool will give you accurate breakdowns. Here's a tagging standard 
+that works across AWS, GCP, and Azure: [implements]
+Then I'd recommend FOCUS + OpenCost for multi-cloud. Want me to wire 
+that up?"
+```
+
+**"Our app crashed last night, we need a postmortem"**
+```
+You: "Freya: payment service went down last night around 2am. 
+      Help me run the postmortem."
+
+Freya: "Got it. Let's do a blameless postmortem. Start with the timeline:
+  - What's the first alert you received?
+  - What was the customer-visible impact?
+  [... guides you through the postmortem structure, writes it up]"
+```
+
+**"Add database failover testing to our runbooks"**
+```
+You: "Loki + Idun: design and document a database failover runbook.
+Loki, build the automation; Idun, write the ops documentation."
+
+Loki: "I'll write the runbook automations..."
+Idun: "I'll draft the human-readable docs that reference Loki's scripts..."
+```
 
 ### Check Team Status
 
@@ -258,28 +284,21 @@ Create a GitHub Discussion under **Discussions** → **New Discussion** with top
 - **Work routing rules:** [.squad/routing.md](.squad/routing.md)
 - **Team knowledge base:** Check each agent's `history.md` file in `.squad/agents/{name}/history.md`
 
-### Example Scenarios
+### Async Work via GitHub Issues (Optional)
 
-**Scenario 1: "We need better cloud cost visibility"**
-```
-Issue: "Implement multi-cloud cost tagging and budgets"
-Labels: squad:thor (infrastructure), squad:tyr (capacity planning)
-Result: Thor sets up cost allocation, Tyr establishes budgets
-```
+For larger pieces of work you want to track formally, or for async handoffs, you can create GitHub issues:
 
-**Scenario 2: "Our app crashed last night, we need a postmortem"**
-```
-Issue: "Postmortem for payment service outage on 2026-04-14"
-Labels: squad:freya (incident lead)
-Result: Freya drives postmortem, coordinates with relevant agents (Sif for observability, Odin for SLO impact)
+```bash
+# Assign directly to an agent
+gh issue create --title "Design SLO alerts for auth service" \
+                --label "squad:sif"
+
+# Let Odin triage for ambiguous work
+gh issue create --title "Improve deployment reliability" \
+                --label "squad"
 ```
 
-**Scenario 3: "Add database failover testing to our runbooks"**
-```
-Issue: "Design and document database failover runbook"
-Labels: squad:loki (runbooks & automation), squad:idun (documentation)
-Result: Loki designs automation, Idun documents the runbook
-```
+GitHub issues work well for multi-day work, cross-agent tasks, and anything you want in a backlog. Chat works best for interactive, real-time work.
 
 ---
 
@@ -386,72 +405,93 @@ This directory contains GitHub-specific configuration for the team.
 
 **1. Agents**
 
-Each agent is a persistent AI specialist with:
-- A **charter** (role, expertise, responsibilities)
-- **History** (learnings, context from previous sessions)
+Each agent is a persistent AI specialist defined by files in your repo:
+- A **charter** (role, expertise, responsibilities) in `.squad/agents/{name}/charter.md`
+- **History** (learnings and context from previous sessions) in `.squad/agents/{name}/history.md`
 - **Authority** to make decisions within their domain
-- Access to team decisions and shared knowledge
+- Access to team decisions and shared knowledge via `.squad/decisions.md`
 
-Agents are "persistent" — they retain context across sessions. When you assign Sif an observability task, she remembers previous observability decisions, dashboards, and alerting rules you've configured.
+When you talk to an agent in VS Code Copilot Chat, these files are loaded as context — Copilot AI responds with that agent's persona, expertise, and awareness of your project history.
 
-**2. Squad (Coordinator)**
+**2. How the AI Knows Who to Be**
 
-Squad orchestrates the team:
-- Routes work by analyzing the issue and assigning the right `squad:{member}` label
-- Enforces reviewer gates—code or decisions must pass review before merging
-- Maintains team health, spawns agents in parallel, maximizes throughput
+The squad isn't background processes or GitHub watchers. It's **Copilot AI + context files**:
+
+```
+You open VS Code in a project
+    ↓
+.squad/agents/sif/charter.md  ←  "You are Sif, observability engineer..."
+.squad/decisions.md           ←  "The team has chosen Prometheus + Grafana..."
+.copilot/skills/managed-services/  ←  Cross-client SRE patterns
+    ↓
+You: "Sif: add metrics to the payment service"
+    ↓
+Copilot Chat responds as Sif, with full project context, and implements the work
+```
+
+No installation. No background agent. No watching GitHub. Just `.squad/` + `.copilot/` files giving Copilot the right context.
+
+**3. Squad (Coordinator)**
+
+Squad orchestrates the team when you say "Team:" or ask it to coordinate multi-agent work:
+- Routes work to the right agent(s) based on the request
+- Spawns agents in parallel for multi-domain tasks
+- Enforces reviewer gates — code or decisions must pass review before merging
 - Logs all orchestration decisions for transparency
 
-**3. Manual Task Assignment**
+**4. GitHub Issues (Async / Optional)**
 
-The team uses **manual task assignment** (not auto-triage) for deliberate, controlled work:
-
-```
-GitHub Issue
-    ↓
-    Add label `squad:{agent-name}`
-    ↓
-    Agent picks up in next session
-    ↓
-    Work completes, issue closes
-```
+For longer-running work or async handoffs, GitHub issues with `squad:{name}` labels are supported:
+- Create an issue → add `squad:sif` label → Sif picks it up in her next session
+- Workflows in `.github/workflows/` route labels, triage unassigned issues, and sync labels to roster changes
+- Works well for multi-day tasks, cross-agent collaboration, or anything you want tracked in a backlog
 
 ### Workflow Patterns
 
-**Pattern 1: Single-Agent Task**
+**Pattern 1: Interactive Chat (Most Common)**
 
 ```
-Issue: "Update Prometheus scrape config for new service"
-Labels: squad:sif
-Timeline: Sif picks up, completes, closes issue
+You (in VS Code Copilot Chat): "Sif: our order service has no visibility — add RED metrics"
+
+Sif: "I'll add request rate, error rate, and duration metrics. Here's what I'll instrument:
+  [reads code, adds metrics, writes dashboard config]
+  Done. Check staging — the dashboard is at /d/order-service. Anything you want adjusted?"
 ```
 
-**Pattern 2: Multi-Agent Collaboration**
+**Pattern 2: Multi-Agent Fan-Out**
 
 ```
-Issue: "Design multi-region failover for auth service"
-Labels: squad:odin, squad:thor, squad:freya
-Timeline: Odin leads (SRE strategy), Thor handles infra, Freya tests on-call flow
+You: "Team: design multi-region failover for auth service"
+
+Squad → Odin (SRE strategy), Thor (infra), Freya (on-call design) in parallel
+
+Odin:  "SLO impact analysis and failover criteria..."
+Thor:  "Route53 health check config and standby region provisioning..."
+Freya: "On-call runbook and escalation paths for failover events..."
 ```
 
-**Pattern 3: Triage First**
+**Pattern 3: Advise Then Execute**
 
 ```
-Issue (unstarted): "Improve deployment reliability"
-Labels: squad (no agent yet)
-Odin's action: Triage → Break into smaller issues, assign squad:loki, squad:sif, squad:tyr
-Result: Multiple issues ready for assignment
+You: "Thor: should we migrate from CloudFormation to Terraform?"
+
+Thor: "Here are the tradeoffs:
+  • CloudFormation: AWS-native, team already knows it
+  • Terraform: multi-cloud portable, industry standard, better state management
+  I'd lean Terraform given you're multi-cloud. Your call."
+
+You: "Let's go with Terraform."
+Thor: "Here's the migration plan and first module: [implements]"
 ```
 
-**Pattern 4: Escalation**
+**Pattern 4: GitHub Issue (Async)**
 
 ```
 Issue: "Production database replication lag"
 Labels: squad:sif (observability)
-Sif's discovery: Underlying capacity problem
-Sif's action: Comment "capacity issue, escalating to Tyr"
-Add label: squad:tyr (capacity planning)
-Result: Tyr takes over, plans scaling
+→ Sif investigates and comments: "capacity issue, escalating to Tyr"
+→ Add label: squad:tyr
+→ Tyr takes over, plans scaling
 ```
 
 ### Team Decisions
@@ -493,111 +533,108 @@ Agents use this context to:
 
 ## 💼 Working with the Team
 
-### Task Assignment Patterns
+### Interaction Patterns
 
-#### Pattern A: Assign to a Specific Agent (Fastest)
+#### Pattern A: Chat in VS Code (Fastest — Use This Most)
 
-You know exactly who should do it:
+Open Copilot Chat in any project that has `.squad/` and `.copilot/skills/` files. Just talk to the agents:
 
-```bash
-# Create the issue in GitHub UI or CLI
-gh issue create --title "Design alert escalation rules" \
-                 --body "Implement based on SLA we defined" \
-                 --label "squad:sif"
+```
+"Sif: add RED metrics to the order endpoint"
+"Thor: review this Terraform for the ECS cluster"
+"Heimdall: audit our Kubernetes NetworkPolicies"
+"Loki: wire up a GitHub Actions deploy-on-push workflow"
+"Freya: walk me through a postmortem for last night's outage"
 ```
 
-Sif sees the label, picks it up.
+Agents respond with their domain expertise, awareness of your project's decisions and history, and will implement the work directly.
 
-#### Pattern B: Triage First (Recommended for Ambiguous Work)
+#### Pattern B: Multi-Agent Chat
 
-You're not sure which agent(s) should handle it:
+Tag multiple agents when work crosses domains:
+
+```
+"Thor + Loki: we need a deploy pipeline for the new ECS service.
+Thor, design the infra task definition. Loki, build the GitHub Actions workflow."
+```
+
+Or ask Team to coordinate:
+```
+"Team: design observability for the new payment service from scratch"
+→ Squad routes: Sif (metrics/tracing), Loki (alerting pipeline), Idun (runbook)
+```
+
+#### Pattern C: GitHub Issues (Async / Backlog)
+
+For multi-day work, formal tracking, or async handoffs, create GitHub issues:
 
 ```bash
+# Direct assignment
+gh issue create --title "Design SLO alerts for auth service" \
+                --label "squad:sif"
+
+# Triage first (Odin assigns)
 gh issue create --title "Improve deployment success rate" \
-                 --body "Deployments failing ~5% of the time" \
-                 --label "squad"
+                --label "squad"
+
+# Multi-agent
+gh issue create --title "Build cross-region disaster recovery" \
+                --label "squad:thor,squad:freya,squad:loki,squad:idun"
 ```
 
-Odin triages, adds `squad:{member}` labels, leaves triage notes.
+### Example Chat Conversations
 
-#### Pattern C: Team Effort (Fan-Out)
-
-Work requires multiple agents:
-
-```bash
-gh issue create --title "Build cross-region disaster recovery drill" \
-                 --label "squad:thor,squad:freya,squad:loki,squad:idun"
+**For Odin (Lead Architect — SLOs & Strategy):**
 ```
-
-All four agents pick it up in parallel:
-- **Thor** — Infra automation & provisioning
-- **Freya** — Incident simulation & response readiness
-- **Loki** — Runbook & automation updates
-- **Idun** — Document results & lessons
-
-### Example Issues to File
-
-**For Odin (Lead Architect, SLOs & Strategy):**
-```
-Title: "Define SLOs for the payment data pipeline"
-Body: "We need SLI definitions for latency, availability, data freshness"
-Labels: squad:odin, squad:sif (observability)
+"Odin: we're launching a payment service next quarter. 
+What SLOs should we define, and what's the minimum viable observability?"
 ```
 
 **For Freya (Incident Commander):**
 ```
-Title: "Test incident escalation for P0 database failures"
-Body: "Schedule a drill for on-call rotation"
-Labels: squad:freya
+"Freya: we had a P0 database failure last night. Help me run the postmortem."
 ```
 
 **For Thor (Infrastructure Engineer):**
 ```
-Title: "Migrate from StatefulSets to DaemonSets for ingress"
-Body: "Current topology causes uneven node load"
-Labels: squad:thor
+"Thor: we're migrating from StatefulSets to DaemonSets for ingress. 
+Review this change and flag any risks before I apply it."
 ```
 
 **For Sif (Observability Engineer):**
 ```
-Title: "Add RED metrics to order service"
-Body: "Need request rate, error rate, duration dashboards"
-Labels: squad:sif
+"Sif: the order service has zero visibility right now. 
+Add RED metrics, traces, and a basic Grafana dashboard."
 ```
 
 **For Loki (Automation & CI/CD):**
 ```
-Title: "Build GitHub Actions workflow for cloud cost forecasting"
-Body: "Automated cost analysis, alert if trend exceeds 5%"
-Labels: squad:loki
+"Loki: build a GitHub Actions workflow that runs cost forecasting 
+on every PR and alerts if trending >5%."
 ```
 
 **For Tyr (Capacity & Reliability):**
 ```
-Title: "Capacity plan for 80% traffic growth"
-Body: "Q3 growth expected, need provisioning roadmap"
-Labels: squad:tyr
+"Tyr: we're expecting 80% traffic growth in Q3. 
+Build a capacity plan and tell me what to provision."
 ```
 
 **For Heimdall (Security & Vulnerability):**
 ```
-Title: "Zero-trust network policy audit"
-Body: "Review all Kubernetes NetworkPolicies, tighten rules"
-Labels: squad:heimdall
+"Heimdall: audit all our Kubernetes NetworkPolicies. 
+Tighten rules, block lateral movement, give me a zero-trust baseline."
 ```
 
 **For Idun (Documentation):**
 ```
-Title: "Write runbook for multi-region failover"
-Body: "Document procedures, testing checklist, rollback steps"
-Labels: squad:idun
+"Idun: write a runbook for multi-region failover — 
+procedures, testing checklist, rollback steps."
 ```
 
 **For Vidar (Full-Stack Bridge):**
 ```
-Title: "Design deployment integration for app scaling hints"
-Body: "App provides telemetry for optimal auto-scaling"
-Labels: squad:vidar
+"Vidar: our /checkout endpoint takes 3s under load. 
+Profile it and find the bottleneck."
 ```
 
 ### Viewing Agent Knowledge
@@ -615,32 +652,30 @@ Each agent's knowledge lives in their charter and history:
 2. Skim their `history.md` — What have they learned? What issues have they solved?
 3. Check [.squad/decisions.md](.squad/decisions.md) — What decisions have they influenced?
 
-**To ask an agent a question:**
-
-Create a GitHub Discussion:
-```
-Title: "How should we approach multi-cloud observability?"
-Category: Squad
-Description: We're adding GCP. What's your guidance?
-Mention: @sif (if you want a specific agent)
-```
-
 ### Team Decisions & Communication
 
 **Where decisions live:**
 - [.squad/decisions.md](.squad/decisions.md) — The immutable log
 
-**How to propose a decision:**
+**How to make or propose a decision (chat):**
+```
+"Odin: we're considering migrating from CloudFormation to Terraform — 
+what's your recommendation, and what should we capture in decisions.md?"
+```
+Odin will reason through it with you, then Scribe records the outcome in `.squad/decisions.md`.
+
+**How to propose a decision (GitHub):**
 1. Create a GitHub issue with context and rationale
 2. Add label: `squad:odin` (leadership decision) or `squad:{expert}` (expert-led)
 3. Agents discuss in comments
 4. Once decided, Scribe records in `.squad/decisions.md`
 
 **How to challenge a decision:**
-1. Open a GitHub issue or Discussion
-2. Reference the decision ID from `.squad/decisions.md`
-3. Present new data, constraints, or rationale
-4. If convinced, the team updates `.squad/decisions.md` with "Reversed" status and the new decision
+```
+"Odin: we're revisiting the Prometheus decision from Feb — 
+we're now on Azure, does that change the recommendation?"
+```
+Reference the decision from `.squad/decisions.md`. If the team updates the decision, Scribe records "Reversed" status and the new decision.
 
 ---
 
@@ -894,4 +929,4 @@ For questions, create a GitHub Discussion with label `squad` and the team will r
 
 **Last updated:** 2026-04-15  
 **Team coordinator:** Squad v0.9.1  
-**Created by:** sddev12
+**Created by:** Sam Dickinson
