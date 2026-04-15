@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "universes": [
+    {
+      "name": "Norse",
+      "capacity": 25,
+      "description": "Norse gods and goddesses - strength, valor, and mythic determination"
+    }
+  ],
+  "allowlist": ["Norse"],
+  "selected_universe": "Norse",
+  "timestamp": "2026-04-15T20:15:00Z"
+}
