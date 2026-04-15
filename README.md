@@ -48,8 +48,8 @@ cd /path/to/client-project
 mkdir -p .copilot/skills .squad/agents .squad/decisions .squad/log .github/agents
 cp -r ~/Dev/srebot-team/.copilot/skills/managed-services .copilot/skills/
 cp ~/Dev/srebot-team/.copilot/mcp-config.json .copilot/
-cp -r ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
 cp ~/Dev/srebot-team/.github/agents/squad.agent.md .github/agents/
+cp ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
 
 # Create project context
 cat > .squad/team.md << 'EOF'
@@ -71,13 +71,7 @@ touch .squad/decisions.md
 
 MCP servers give agents access to real systems — without them, agents can only reason about what you paste into chat. With them, Sif can query Datadog directly, Odin can read GitHub issues, Vidar can pull real logs.
 
-Copy the MCP config and configure the servers your clients use:
-
-```bash
-cp ~/Dev/srebot-team/.copilot/mcp-config.json .copilot/
-```
-
-Edit `.copilot/mcp-config.json` and:
+Edit `.copilot/mcp-config.json` (already copied in Step 2) and:
 - **Keep `github` and `context7`** — these work for all projects (set `GITHUB_TOKEN` in your environment)
 - **Rename `EXAMPLE-datadog` → `datadog`** and fill in your API keys if the client uses Datadog
 - **Rename `EXAMPLE-azure` → `azure`** if the client uses Azure Monitor
@@ -110,24 +104,30 @@ The squad's `.squad/` and `.copilot/skills/` files load automatically into the A
 **Global (shared across all projects):**
 ```
 ~/Dev/srebot-team/
-├── .squad/agents/{name}/chart.md     ← Agent role & expertise (unchanged)
-└── .copilot/skills/managed-services/ ← Cross-client patterns
+├── .squad/agents/{name}/charter.md    ← Agent role & expertise (unchanged)
+├── .github/agents/squad.agent.md     ← Squad orchestrator definition
+└── .copilot/skills/managed-services/ ← Cross-client SRE patterns
 ```
 
 **Per-project (project-local state):**
 ```
 my-client-project/
+├── .github/
+│   └── agents/
+│       └── squad.agent.md             ← Squad orchestrator (copy from global)
 ├── .squad/
 │   ├── team.md                        ← THIS project's scope & constraints
 │   ├── decisions.md                   ← THIS project's decisions
 │   ├── agents/{name}/
 │   │   ├── charter.md                 ← Copy from global (read-only)
-│   │   └── history.md                 ← Project-specific learnings
-│   ├── log/                           ← Project work logs
-│   └── decisions/                     ← Decision details (one file per decision)
-└── .copilot/skills/
-    ├── managed-services/              ← Copy from global (shared)
-    └── [project-specific skills]/     ← Optional: project-local patterns
+│   │   └── history.md                 ← Project-specific learnings (auto-created)
+│   ├── log/                           ← Project work logs (auto-created)
+│   └── decisions/                     ← Decision details (auto-created)
+└── .copilot/
+    ├── mcp-config.json                ← MCP servers for this project's stack
+    └── skills/
+        ├── managed-services/          ← Copy from global (shared)
+        └── [project-specific skills]/ ← Optional: project-local patterns
 ```
 
 **Key insight:** Agents keep global expertise (what they learn across many clients) separate from project-local knowledge (what they learn about each specific client).
@@ -333,38 +333,26 @@ GitHub issues work well for multi-day work, cross-agent tasks, and anything you 
 
 ### `.squad/` — Team State & Operations
 
-This directory contains all persistent state for the team. GitHub workflows watch this directory to route work and maintain team health.
+This directory contains all persistent state for the team. Agents read these files as context when you chat with them in VS Code — this is how they know your project's scope, past decisions, and history.
 
 ```
 .squad/
 ├── team.md                 # Roster, roles, project scope, authority
-├── routing.md              # How work gets assigned (manual, by domain)
+├── routing.md              # How work gets assigned (by domain)
 ├── decisions.md            # All team decisions (append-only log)
 ├── decisions/              # Decision details and context (one file per decision)
-├── agents/                 # One subdirectory per agent
-│   ├── odin/              # Lead Architect
-│   │   ├── charter.md     # Role, expertise, responsibilities
-│   │   └── history.md     # Learnings, context, completed work
-│   ├── freya/             # Incident Commander
-│   │   ├── charter.md
-│   │   └── history.md
-│   ├── thor/
-│   ├── sif/
-│   ├── loki/
-│   ├── tyr/
-│   ├── heimdall/
-│   ├── idun/
-│   ├── vidar/
-│   ├── ralph/             # Work queue monitor
-│   └── scribe/            # Memory & session logs
-├── log/                    # Work session logs
-├── orchestration-log/      # Squad coordinator decisions
-├── casting/                # Team composition history
-├── config.json             # Squad configuration
-├── ceremonies.md           # Team rituals & sync patterns
-├── identity/               # Team identity metadata
-├── plugins/                # Extensible Squad features
-└── templates/              # Templates for new agents, decisions
+└── agents/                 # One subdirectory per agent
+    ├── odin/              # Lead Architect
+    │   ├── charter.md     # Role, expertise, responsibilities
+    │   └── history.md     # Learnings, context, completed work
+    ├── freya/             # Incident Commander
+    ├── thor/
+    ├── sif/
+    ├── loki/
+    ├── tyr/
+    ├── heimdall/
+    ├── idun/
+    └── vidar/
 ```
 
 **Key files to know:**
@@ -377,52 +365,43 @@ This directory contains all persistent state for the team. GitHub workflows watc
 
 ### `.copilot/` — Skills & Integrations
 
-This directory contains shared knowledge, skills, and MCP (Model Context Protocol) integrations that all team members can access.
+This directory contains shared SRE domain knowledge and MCP server configuration.
 
 ```
 .copilot/
-├── mcp-config.json         # MCP server integrations (tools, APIs, services)
-└── skills/                 # Shared domain knowledge files
-    ├── kubernetes/
-    ├── terraform/
-    ├── incident-response/
-    ├── observability/
-    └── ...
+├── mcp-config.json         # MCP server integrations (real system access)
+└── skills/
+    └── managed-services/   # Cross-client SRE patterns (advisory vs execution,
+                            #   multi-stack decisions, client context switching)
 ```
 
-**What it does:**
-- **Skills** are markdown documents that guide agents on best practices for specific domains (e.g., `kubernetes/` folder contains K8s expertise agents can reference).
-- **MCP Configuration** connects the team to external tools and APIs (e.g., cloud CLIs, monitoring platforms, secret services).
+**Skills** are markdown documents agents reference for domain knowledge. Add more as you build up patterns:
+```
+.copilot/skills/
+├── managed-services/       ← Included — cross-client SRE patterns
+├── kubernetes/             ← Add when working with K8s clients
+├── terraform/              ← Add when you have Terraform patterns to reuse
+└── [your-domain]/          ← Add as you build up team knowledge
+```
 
-**How to extend:**
-- Add a new skill file (`.md`) in `.copilot/skills/{domain}/` to share domain expertise with all agents.
-- Update `mcp-config.json` to add new tool integrations (requires JSON schema matching the MCP spec).
+**MCP Configuration** connects agents to real systems — logs, metrics, GitHub, incident tooling. See [Step 3](#step-3-configure-mcp-servers) for setup.
 
-### `.github/` — Team Governance & Automation
-
-This directory contains GitHub-specific configuration for the team.
+### `.github/` — Squad Orchestrator & Optional Automation
 
 ```
 .github/
 ├── agents/
-│   └── squad.agent.md      # Squad coordinator definition (v0.9.1)
-├── workflows/
-│   ├── squad-triage.yml      # Triage `squad` label → assigns `squad:{member}`
-│   ├── squad-issue-assign.yml # Route labeled issues to team members
-│   ├── squad-heartbeat.yml    # Keep team alive, check for stale work
-│   └── sync-squad-labels.yml  # Sync roster changes to GitHub labels
+│   └── squad.agent.md      # Squad coordinator — enables "Squad" agent mode in VS Code
+└── workflows/              # Optional: GitHub Actions for async issue routing
+    ├── squad-triage.yml      # Triage `squad` label → assigns `squad:{member}`
+    ├── squad-issue-assign.yml # Route labeled issues, post assignment comment
+    ├── squad-heartbeat.yml    # Check for stale work
+    └── sync-squad-labels.yml  # Sync roster changes to GitHub labels
 ```
 
-**What it does:**
-- **squad.agent.md** — Defines how Squad (the Coordinator) works, orchestration rules, Init Mode & Team Mode.
-- **squad-triage.yml** — When an issue gets `squad` label, Odin triages and assigns `squad:{member}`.
-- **squad-issue-assign.yml** — When an issue gets `squad:{member}` label, that agent picks it up.
-- **squad-heartbeat.yml** — Periodically checks team health, keeps processes alive.
-- **sync-squad-labels.yml** — If team roster changes, updates GitHub labels automatically.
+**`squad.agent.md`** — This is the Squad coordinator. Copy it to every client project so you can select "Squad" mode in VS Code Copilot Chat and have it route work across multiple agents in parallel.
 
-**How to use:**
-- All work routing happens automatically via labels—no manual intervention needed.
-- If you rename an agent, the sync workflow updates all GitHub labels.
+**`workflows/`** — Optional. These GitHub Actions workflows enable async issue routing on a specific GitHub repo (create issue → add `squad:{name}` label → comment telling you to pick it up in chat). They live in `srebot-team` by default. To use them on a client repo, copy `.github/workflows/` there too.
 
 ---
 
@@ -468,10 +447,10 @@ Squad orchestrates the team when you say "Team:" or ask it to coordinate multi-a
 
 **4. GitHub Issues (Async / Optional)**
 
-For longer-running work or async handoffs, GitHub issues with `squad:{name}` labels are supported:
-- Create an issue → add `squad:sif` label → Sif picks it up in her next session
-- Workflows in `.github/workflows/` route labels, triage unassigned issues, and sync labels to roster changes
-- Works well for multi-day tasks, cross-agent collaboration, or anything you want tracked in a backlog
+For longer-running work or async handoffs, GitHub issues with `squad:{name}` labels are supported. This requires `.github/workflows/` to be present on the target repo (they ship with `srebot-team` but are not copied to client projects by default):
+- Create an issue → add `squad:sif` label → a GitHub Actions workflow posts a comment telling you to pick it up in chat
+- Works well for multi-day tasks or anything you want tracked in a backlog
+- To enable on a client repo: copy `.github/workflows/` from `srebot-team` and push
 
 ### Workflow Patterns
 
@@ -737,27 +716,24 @@ Whenever an agent works on Terraform, they can reference this skill. No installa
 
 ### Add a New MCP Integration
 
-MCP integrations connect the team to external tools (cloud CLIs, monitoring APIs, secret managers).
-
-**Step 1:** Update `mcp-config.json`
+MCP integrations connect the team to external tools. Edit `.copilot/mcp-config.json` — the `EXAMPLE-*` entries are disabled templates, rename them to activate:
 
 ```json
 {
   "mcpServers": {
-    "datadog-api": {
-      "command": "node",
-      "args": ["path/to/datadog-mcp-server.js"],
+    "datadog": {
+      "command": "npx",
+      "args": ["-y", "@datadog/mcp-server"],
       "env": {
-        "DATADOG_API_KEY": "from vault"
+        "DD_API_KEY": "${DATADOG_API_KEY}",
+        "DD_APP_KEY": "${DATADOG_APP_KEY}"
       }
     }
   }
 }
 ```
 
-**Step 2:** Agents can now call Datadog APIs
-
-Agents will see Datadog functions available (list dashboards, query metrics, etc.) and can use them in their work.
+Agents will see the server's tools available in chat and can call them directly — no further configuration needed.
 
 ### Create a Personal Squad for a Subproject
 
@@ -902,14 +878,14 @@ vi .copilot/skills/kubernetes/deployment-patterns.md
   - Infrastructure: [Thor's charter](.squad/agents/thor/charter.md)
   - Observability: [Sif's charter](.squad/agents/sif/charter.md)
 
-### 3. Assign Your First Task (2 min)
-Create a GitHub issue and add the label `squad:{agent-name}`:
+### 3. Have Your First Conversation (2 min)
 
-**Example:**
+Open VS Code in the project, open Copilot Chat, and try:
+
 ```
-Title: "Design alert routing for critical SLO violations"
-Body: "Team needs clear escalation paths for P0 incidents"
-Labels: squad:sif (Observability) or squad:freya (Incident Commander)
+"Odin: what's the most important thing we should instrument first?"
+"Sif: what does this service need for basic observability?"
+"Team: review the current architecture and flag any reliability risks"
 ```
 
 ### 4. Check Team Decisions (Ongoing)
@@ -929,14 +905,13 @@ When an incident is not actually critical..." > .copilot/skills/incident-respons
 
 ## 🤝 Contributing
 
-This repository is the operational hub for the team. Direct contributions:
+This repository is the source of truth for the squad. Direct contributions:
 
-- **Issues & tasks:** Create a GitHub issue with context. Label it `squad:{agent-name}`.
-- **Team decisions:** Propose in an issue or Discussion. Odin reviews and records in `.squad/decisions.md`.
-- **Skills & knowledge:** Add to `.copilot/skills/{domain}/` to share with the team.
-- **Agent feedback:** Open a Discussion or comment on issues where an agent works.
-
-All work is tracked in GitHub issues and `.squad/` state files. The team's decisions, learnings, and work history are all recorded here for transparency and continuity.
+- **Chat to work:** Open VS Code in any project with squad files and talk to the agents directly.
+- **Team decisions:** Ask Odin in chat — decisions get recorded in `.squad/decisions.md`.
+- **Skills & knowledge:** Add to `.copilot/skills/{domain}/` in `srebot-team` and re-copy to projects.
+- **Agent charters:** Edit `.squad/agents/{name}/charter.md` here, then re-copy to projects.
+- **GitHub issues (optional):** If the workflows are enabled on a repo, create issues with `squad:{agent-name}` labels.
 
 ---
 
