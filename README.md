@@ -1,21 +1,104 @@
-# srebot-team — Agentic SRE Team
+# srebot-team — Personal SRE Squad for Managed Services
 
-Welcome to **srebot-team**: a specialized, persistent AI team of nine Norse-themed SRE experts who manage multi-cloud infrastructure, Kubernetes clusters, and reliability engineering across AWS, Azure, and GCP.
+Welcome to **srebot-team**: a portable, persistent AI team of nine Norse-themed SRE advisors who advise and assist across multiple client projects and infrastructure models.
 
-This repository is the operational home for the team — it contains their charters, knowledge, decisions, routing rules, and communication logs. You work with the team by creating GitHub issues and labeling them with `squad:{agent-name}` to assign tasks.
+This repository is the operational template for the squad. It contains their charters, knowledge, decision-making patterns, and cross-client expertise. **You copy this team into your projects** (`~/.config/squad/personal-squad/` or per-project `.squad/`) and bring them along as you work with different clients and tech stacks.
+
+**Model:** Personal squad that travels with you across different client projects, tech stacks, and deployment models. The team advises on infrastructure decisions and executes on implementation work (code, docs, debugging, incident response).
 
 ---
 
 ## 📖 Quick Navigation
 
+- **[Personal Squad Setup](#-personal-squad-setup)** — Copy the squad to your machine (start here)
 - **[Team Members](#-team-members)** — Meet the 9 agents
-- **[Quick Start](#-quick-start)** — Assign your first task in 30 seconds
+- **[Execution & Advisory Model](#-execution--advisory-model)** — What the squad does
+- **[Multi-Client Workflow](#-multi-client-workflow)** — Using squad across projects
+- **[Quick Start](#-quick-start)** — Assign your first task
 - **[Directory Guide](#-directory-guide)** — What's in `.squad/`, `.copilot/`, `.github/`
 - **[How Squad Works](#-how-squad-works)** — Core concepts and architecture
 - **[Working with the Team](#-working-with-the-team)** — Task patterns and best practices
-- **[Extending the Team](#-extending-the-team)** — Add skills, create personal squads
+- **[Extending the Team](#-extending-the-team)** — Add skills, update team
 - **[Key Files](#-key-files)** — Important files to know
-- **[Technology Stack](#-technology-stack)** — Tools and platforms
+- **[Technology Stack](#-technology-stack)** — Multi-stack agnostic approach
+
+---
+
+## 📦 Personal Squad Setup
+
+The srebot-team is designed as a **portable personal squad** — you copy it to your machine once, then bring it into any project you work on.
+
+### Quick Setup
+
+**Step 1: Clone srebot-team**
+
+```bash
+git clone <srebot-team-repo> ~/Dev/srebot-team
+cd ~/Dev/srebot-team
+```
+
+**Step 2: Bring squad into your project**
+
+When starting work on a client project:
+
+```bash
+cd /path/to/client-project
+
+# Copy the global squad structure
+mkdir -p .copilot/skills .squad/agents .squad/decisions .squad/log
+cp -r ~/Dev/srebot-team/.copilot/skills/managed-services .copilot/skills/
+cp ~/Dev/srebot-team/.squad/agents/*/charter.md .squad/agents/
+
+# Create project context
+cat > .squad/team.md << 'EOF'
+# [Client Name] Project
+
+**Scope:** [What we're doing with this client]  
+**Tech Stack:** [Deployment model, IaC tool, observability, CI/CD]  
+**Constraints:** [Budget, compliance, team size, etc.]
+
+## Team Members
+All 9 agents available: Odin, Freya, Thor, Sif, Loki, Tyr, Heimdall, Idun, Vidar
+EOF
+
+# Initialize decisions
+touch .squad/decisions.md
+```
+
+**Step 3: Start using the squad**
+
+```bash
+# Create a GitHub issue and assign to squad
+# Agents will bring squad files into context automatically
+# They'll use project-local .squad/ state for decisions and learnings
+```
+
+### Understanding the Structure
+
+**Global (shared across all projects):**
+```
+~/Dev/srebot-team/
+├── .squad/agents/{name}/chart.md     ← Agent role & expertise (unchanged)
+└── .copilot/skills/managed-services/ ← Cross-client patterns
+```
+
+**Per-project (project-local state):**
+```
+my-client-project/
+├── .squad/
+│   ├── team.md                        ← THIS project's scope & constraints
+│   ├── decisions.md                   ← THIS project's decisions
+│   ├── agents/{name}/
+│   │   ├── charter.md                 ← Copy from global (read-only)
+│   │   └── history.md                 ← Project-specific learnings
+│   ├── log/                           ← Project work logs
+│   └── decisions/                     ← Decision details (one file per decision)
+└── .copilot/skills/
+    ├── managed-services/              ← Copy from global (shared)
+    └── [project-specific skills]/     ← Optional: project-local patterns
+```
+
+**Key insight:** Agents keep global expertise (what they learn across many clients) separate from project-local knowledge (what they learn about each specific client).
 
 ---
 
@@ -25,33 +108,123 @@ The srebot-team consists of 9 specialized SRE agents (plus Squad the Coordinator
 
 | Name | Role | Domain | How to Reach |
 |------|------|--------|--------------|
-| **Odin** | Lead Architect | Reliability Engineering & SLOs | `squad:odin` |
-| **Freya** | Incident Commander | Incident Response & On-Call | `squad:freya` |
-| **Thor** | Infrastructure Engineer | Infrastructure Automation & Provisioning | `squad:thor` |
-| **Sif** | Observability Engineer | Monitoring, Alerting & Observability | `squad:sif` |
-| **Loki** | Automation & CI/CD Engineer | Disaster Recovery & Runbooks | `squad:loki` |
-| **Tyr** | Capacity & Reliability Specialist | Capacity Planning & Performance Tuning | `squad:tyr` |
-| **Heimdall** | Security & Vulnerability Specialist | Security & Vulnerability Patching | `squad:heimdall` |
-| **Idun** | Documentation & Knowledge Keeper | Documentation & Knowledge Management | `squad:idun` |
-| **Vidar** | Full-Stack Bridge Engineer | Application-Infrastructure Integration | `squad:vidar` |
+| **Odin** | Lead Architect | Advises on reliability strategy & SLOs across clients | `squad:odin` |
+| **Freya** | Incident Commander | Advises & executes incident response, leads on-call | `squad:freya` |
+| **Thor** | Infrastructure Engineer | Advises on IaC & deployment models (K8s, ECS, Lambda, etc.) | `squad:thor` |
+| **Sif** | Observability Engineer | Advises & implements observability (platform selection, instrumentation) | `squad:sif` |
+| **Loki** | Automation & CI/CD Engineer | Advises & builds CI/CD pipelines (GitHub Actions, Azure DevOps, etc.) | `squad:loki` |
+| **Tyr** | Capacity & Reliability Specialist | Advises & optimizes capacity planning and cost across models | `squad:tyr` |
+| **Heimdall** | Security & Vulnerability Specialist | Advises & implements security, vulnerability management | `squad:heimdall` |
+| **Idun** | Documentation & Knowledge Keeper | Advises & authors runbooks, documentation, incident capture | `squad:idun` |
+| **Vidar** | Full-Stack Bridge Engineer | Debugs & fixes app-infra integration, performance issues | `squad:vidar` |
 
 ### Team Authority & Coordination
 
-- **Odin** coordinates all work and maintains SRE strategy across the team.
-- **Freya** leads incident response and escalation.
-- **All agents** report decisions, learnings, and blockers to maintain team alignment in `.squad/decisions.md`.
-- **Ralph** (monitor) watches the work queue, keeps the team alive between sessions.
-- **Scribe** (silent) records decisions, cross-agent context, and session logs.
+- **Odin** leads strategic decisions (infrastructure architecture, tooling choices) and maintains alignment across clients.
+- **Freya** leads incident response execution and on-call strategy.
+- **All agents** report decisions and learnings to `.squad/decisions.md` (your project-local decisions file).
+- **Agents proactively implement** application code, debugging, documentation, observability, and operational work.
+- **Ralph** (monitor) watches work queues and keeps the team productive.
+- **Scribe** (silent) records decisions and cross-agent context.
+
+---
+
+## ⚖️ Execution & Advisory Model
+
+The squad uses a **hybrid model**: advise on infrastructure decisions, execute on implementation work.
+
+### What the Squad Advises On (You Decide)
+
+✅ **Infrastructure Architecture** — "Should we use Kubernetes or ECS?" Agents present options with tradeoffs. **You decide.**
+
+✅ **Tooling & Platform Selection** — "Datadog vs. Prometheus?" Agents help evaluate based on your constraints. **You choose.**
+
+✅ **Budget & Cost Decisions** — "Can we afford multi-region?" Agents suggest optimizations. **You approve.**
+
+### What the Squad Executes (Squad Implements)
+
+✅ **Application & Infrastructure Code** — Write, refactor, debug, fix
+
+✅ **Observability & Monitoring** — Instrument, design dashboards, implement collectors
+
+✅ **Documentation & Runbooks** — Author incident playbooks, capture learnings
+
+✅ **Incident Response** — Troubleshoot, diagnose, implement fixes during crisis
+
+✅ **Code Review & Quality** — Review code, suggest improvements, validate coverage
+
+### Examples
+
+**Advisory (you decide):**
+```
+You: "Should we migrate from CloudFormation to Terraform?"
+
+Thor: "Here are the tradeoffs:
+  • CloudFormation: AWS-native, team already knows it
+  • Terraform: Multi-cloud, portable, industry standard
+  
+  I'd lean toward Terraform, but it's your call."
+
+You: "Let's go with Terraform."
+Thor: "Got it, here's the implementation..." [executes migration]
+```
+
+**Execution (squad implements):**
+```
+You: "Debug why our endpoint is slow."
+
+Vidar: "Let me investigate...
+  [profiles, traces, analyzes]
+  Found it—N+1 database queries.
+  Here's my fix: [implements]
+  Can you test in staging?"
+```
+
+**Hybrid (execute with validation):**
+```
+You: "Implement observability for the new service."
+
+Sif: "I'll add instrumentation.
+  [implements metrics, traces, logs]
+  Here's what I added. Review it and let me know if you want changes."
+```
+
+---
+
+## 🌍 Multi-Client Workflow
+
+The squad is designed for teams who work across multiple clients with different tech stacks.
+
+### Switching Between Projects
+
+**When you start with a new client:**
+
+1. **Read `.squad/team.md`** — What's the client's scope and tech stack?
+2. **Check `.squad/decisions.md`** — What has the client already decided?
+3. **Review agent histories** — What have agents learned about this client?
+4. **Adapt advisory style** — Does this client want pragmatic or prescriptive guidance?
+
+Agents automatically adapt: K8s advice in one project, ECS advice in another. Same team, different contexts.
+
+### Shared Knowledge vs. Project-Local
+
+| What | Where | Shared? |
+|------|-------|---------|
+| Agent Charters | `.squad/agents/{name}/charter.md` | ✅ All projects |
+| Multi-Client Skills | `.copilot/skills/managed-services/` | ✅ All projects |
+| Project Scope | `.squad/team.md` | ❌ This project only |
+| Project Decisions | `.squad/decisions.md` | ❌ This project only |
+| Project History | `.squad/agents/{name}/history.md` | ❌ This project only |
+
+Agents maintain global learnings separately from project-specific learnings.
 
 ---
 
 ## 🚀 Quick Start
 
-### Assign Work to the Team
+### Assign Work to the Squad
 
-**Option 1: Direct Label (Fastest)**
-
-Create a GitHub issue with the work you need. Then add the label `squad:{agent-name}`:
+Once you've set up your personal squad in a project, assign work by creating GitHub issues with labels.
 
 ```
 1. Go to Issues → New Issue
@@ -596,46 +769,61 @@ vi .copilot/skills/kubernetes/deployment-patterns.md
 
 ## 🔗 Technology Stack
 
-### Container Orchestration
-- **Kubernetes** (EKS on AWS, AKS on Azure, GKE on GCP)
-- Multi-cluster management across three clouds
-- Workload isolation via namespaces
-- Service mesh considerations (Istio, Linkerd)
+**The squad is tech-stack agnostic** — agents advise and execute across clients with diverse choices.
+
+### Deployment & Orchestration
+
+- **VMs/Single Instance** — Heroku, single EC2, local VPS (simple, low ops)
+- **Managed Containers** — ECS Fargate, App Service, Cloud Run (good balance)
+- **Kubernetes** — EKS, AKS, GKE (scale, multi-cloud)
+- **Serverless** — Lambda, Functions, Cloud Functions (event-driven, pay-per-use)
+
+**Agents advise:** Based on your constraints, which model?
 
 ### Infrastructure as Code
-- **Terraform** — Primary IaC tool for multi-cloud provisioning
-- **CloudFormation** — AWS-native templates where needed
-- Module library for reusable infrastructure patterns
-- State management in remote backends (S3, GCS, Azure Blob)
 
-### Containerization
-- **Docker** — Container builds and registries
-- Scanning and vulnerability management
-- Multi-stage builds for optimization
+- **Terraform** — Multi-cloud, portable, industry standard
+- **CloudFormation** — AWS-native, team expertise
+- **Pulumi** — Python/TypeScript IaC
+- **Ansible** — Procedural configuration management
 
-### CI/CD Pipelines
-- **GitHub Actions** — Primary CI/CD (this repo)
-- **Azure DevOps Pipelines** — For teams on Azure-first
-- Deployment automation, artifact management, testing gates
+**Agents advise:** What tool matches your stack and team?
+
+### CI/CD Platforms
+
+- **GitHub Actions** (native if code on GitHub)
+- **Azure DevOps Pipelines** (native if code on Azure Repos)
+- **GitLab CI** (native if code on GitLab)
+- **Jenkins, CircleCI** (self-hosted or cloud)
+
+**Agents advise:** What's native to your code host?
+
+### Observability & Monitoring
+
+- **Prometheus + Grafana** — Self-hosted, no external dependency
+- **Datadog** — Managed, compliance-friendly, full-featured
+- **New Relic** — Managed APM, good UX
+- **CloudWatch, Azure Monitor** — Cloud-native (vendor lock-in)
+
+**Agents advise & implement:** What platform matches your needs?
 
 ### Cloud Platforms
-- **AWS** (EKS, RDS, Lambda, S3, networking)
-- **Azure** (AKS, Cosmos DB, Functions, networking)
-- **GCP** (GKE, Cloud SQL, Pub/Sub, networking)
-- Multi-cloud strategy for resilience & vendor independence
 
-### Observability Stack
-- **Prometheus** — Metrics collection
-- **Grafana** — Dashboards and visualization
-- **Datadog** or **New Relic** — Optional APM/observability platform
-- **Distributed Tracing** — For service-to-service visibility
-- **Log Aggregation** — ELK, Loki, or cloud-native logging
+- **AWS** — Largest ecosystem
+- **Azure** — Enterprise, hybrid cloud
+- **GCP** — Data/ML, DevOps-friendly
+- **On-prem/Hybrid** — Private datacenters, edge
+
+**Agents advise:** What cloud(s) match your constraints?
 
 ### Security & Compliance
-- Secrets management (HashiCorp Vault, AWS Secrets Manager, etc.)
-- Vulnerability scanning in CI/CD
-- Patch management and supply-chain security
-- Network policies and zero-trust architecture
+
+- **Secrets** — Vault, Secrets Manager, Key Vault
+- **Vulnerability Scanning** — Trivy, Harbor, cloud-native
+- **Network Security** — Security groups, network policies, zero-trust
+- **Compliance** — SOC 2, PCI-DSS, HIPAA, etc.
+
+**Agents advise & implement:** Based on your compliance needs, what approach?
 
 ---
 
