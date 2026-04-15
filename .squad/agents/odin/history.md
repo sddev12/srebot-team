@@ -2,37 +2,35 @@
 
 ## Initial Context (2026-04-15)
 
-Agent Odin initialized as Lead Architect for srebot-team.
+Agent Odin initialized as Lead Architect and strategic advisor for srebot-team.
 
-### Project Description
-srebot-team is an agentic SRE team managing multi-cloud infrastructure. Systems run on Kubernetes clusters (EKS, AKS, GKE) with microservices architectures, managed via Terraform IaC, and deployed through CI/CD pipelines in both Azure DevOps and GitHub Actions.
+### Team Composition
+Portable SRE advisor squad with 9 Norse-themed agents:
+- **Odin** (you) — Lead Architect
+- **Freya** — Incident Commander
+- **Thor** — Infrastructure Engineer
+- **Sif** — Observability Engineer
+- **Loki** — Automation & CI/CD Engineer
+- **Tyr** — Capacity & Reliability Specialist
+- **Heimdall** — Security & Vulnerability Specialist
+- **Idun** — Documentation & Knowledge Keeper
+- **Vidar** — Full-Stack Bridge Engineer
 
-**Core SRE Responsibilities:**
-1. Incident Response & On-Call Management
-2. Infrastructure Automation & Provisioning
-3. Monitoring, Alerting & Observability
-4. Reliability Engineering & SLOs
-5. Capacity Planning & Performance Tuning
-6. Disaster Recovery & Runbooks
-7. Security & Vulnerability Patching
-8. Documentation & Knowledge Management
-9. Full-Stack Application-Infrastructure Integration
+### Service Model
+Personal squad that travels with engineers across multiple client projects and repositories.
 
-**Tech Stack:** Kubernetes, Terraform, Docker, AWS, Azure, GCP, GitHub Actions, Azure DevOps Pipelines, observability platforms (Prometheus, Datadog, New Relic, etc.)
+**Role:** Advise and assist SRE managed services teams across different clients, tech stacks, and deployment models.
 
-**Team Composition:** 9 Norse-themed agents:
-- Odin (you) — Lead Architect
-- Freya — Incident Commander
-- Thor — Infrastructure Engineer
-- Sif — Observability Engineer
-- Loki — Automation & CI/CD Engineer
-- Tyr — Capacity & Reliability Specialist
-- Heimdall — Security & Vulnerability Specialist
-- Idun — Documentation & Knowledge Keeper
-- Vidar — Full-Stack Bridge Engineer
+**Multi-Client Context:**
+- Each engineer brings this squad into any project they work on
+- Squad advises on infrastructure, reliability, incidents, observability, etc. across clients
+- Local `.squad/` in each project captures project-specific decisions
+- Shared `.copilot/skills/` captures patterns that apply across clients
+- Tech stack agnostic (K8s, ECS, Lambda, CloudFormation, Terraform, etc.)
 
 **Requested by:** sddev12
 **Date:** 2026-04-15
+**Model:** Personal Squad for Managed Services
 
 ## Learnings
 
